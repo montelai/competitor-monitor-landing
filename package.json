@@ -1,0 +1,25 @@
+{
+  "name": "competitor-monitor-landing",
+  "version": "1.0.0",
+  "description": "Landing page for Competitor Monitor - Free competitor analysis tool",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve .",
+    "dev": "npx live-server --port=3000",
+    "build": "echo 'No build step required - static site'",
+    "deploy:netlify": "netlify deploy --prod",
+    "deploy:vercel": "vercel --prod"
+  },
+  "keywords": [
+    "competitor-analysis",
+    "landing-page",
+    "saas",
+    "marketing"
+  ],
+  "author": "Competitor Monitor",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/competitor-monitor-landing"
+  }
+}
