@@ -505,6 +505,117 @@
                 transform: translateY(0);
             }
         }
+
+        /* Report Generator Section */
+        .report-generator {
+            background: var(--white);
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .generator-content {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .generator-content h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+
+        .generator-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-gray);
+            margin-bottom: 2rem;
+        }
+
+        .generator-form {
+            background: var(--bg-light);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .generator-form .input-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .generator-form .input-wrapper {
+            flex: 1;
+        }
+
+        .generator-form input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            font-size: 1.1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            transition: all 0.3s;
+            outline: none;
+            background: var(--white);
+        }
+
+        .generator-form input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .error-message {
+            display: none;
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+            text-align: center;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .progress-indicator {
+            margin-top: 1.5rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 4px;
+            animation: progress 30s ease-out forwards;
+        }
+
+        @keyframes progress {
+            from { width: 0%; }
+            to { width: 90%; }
+        }
+
+        .progress-text {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .generator-form .input-group {
+                flex-direction: column;
+            }
+
+            .generator-content h2 {
+                font-size: 1.5rem;
+            }
+        }
     </style>
 </head>
 <body>
@@ -562,6 +673,45 @@
                 </p>
                 <div class="success-message" id="success-message">
                     ✓ You're on the list! We'll email you when it's ready.
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Report Generator Section -->
+    <section class="report-generator" id="generate">
+        <div class="generator-content">
+            <h2>🎯 Generate Your First Report</h2>
+            <p class="generator-subtitle">Enter any SaaS company URL and get instant competitive intelligence</p>
+            
+            <form class="generator-form" id="report-form">
+                <div class="input-group">
+                    <div class="input-wrapper">
+                        <input 
+                            type="url" 
+                            id="company-url"
+                            placeholder="https://example-saas-company.com"
+                            required
+                            autocomplete="url"
+                        >
+                    </div>
+                    <button type="submit" class="cta-button" id="generate-btn">
+                        <span class="button-text">Generate Report</span>
+                        <span class="loading"></span>
+                    </button>
+                </div>
+                <p class="no-signup">
+                    <svg viewBox="0 0 20 20" fill="currentColor" style="width: 16px; height: 16px; display: inline-block; vertical-align: middle; margin-right: 0.25rem;">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                    </svg>
+                    Takes ~30 seconds • 100% free • No signup required
+                </p>
+                <div class="error-message" id="generator-error"></div>
+                <div class="progress-indicator" id="generator-progress" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <p class="progress-text">Analyzing competitor...</p>
                 </div>
             </form>
         </div>
@@ -669,7 +819,138 @@
     </footer>
 
     <script>
-        // Form submission handler
+        // API URL - use relative path in production, full URL in dev
+        const API_URL = window.location.hostname === 'localhost' && window.location.port === '' 
+          ? 'http://localhost:8000' 
+          : '';
+
+        // Report Generator Form
+        document.getElementById('report-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const input = document.getElementById('company-url');
+            const submitBtn = document.getElementById('generate-btn');
+            const buttonText = submitBtn.querySelector('.button-text');
+            const loading = submitBtn.querySelector('.loading');
+            const errorMessage = document.getElementById('generator-error');
+            const progressIndicator = document.getElementById('generator-progress');
+            
+            const companyUrl = input.value.trim();
+            
+            if (!companyUrl || !companyUrl.includes('.')) {
+                errorMessage.textContent = 'Please enter a valid URL (e.g., https://example.com)';
+                errorMessage.classList.add('show');
+                return;
+            }
+            
+            // Hide error, show loading
+            errorMessage.classList.remove('show');
+            buttonText.textContent = 'Starting...';
+            loading.classList.add('active');
+            submitBtn.disabled = true;
+            progressIndicator.style.display = 'block';
+            
+            try {
+                // Call API to generate report
+                const response = await fetch(`${API_URL}/api/reports`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        company_url: companyUrl,
+                        company_name: extractCompanyName(companyUrl)
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.detail || 'Failed to generate report');
+                }
+                
+                // Success - redirect to report page
+                buttonText.textContent = 'Redirecting...';
+                
+                // Poll for completion
+                await pollReportStatus(data.report_id);
+                
+            } catch (error) {
+                // Show error
+                console.error('Report generation error:', error);
+                errorMessage.textContent = error.message || 'Failed to generate report. Please try again.';
+                errorMessage.classList.add('show');
+                progressIndicator.style.display = 'none';
+                buttonText.textContent = 'Generate Report';
+                loading.classList.remove('active');
+                submitBtn.disabled = false;
+            }
+        });
+        
+        function extractCompanyName(url) {
+            try {
+                const urlObj = new URL(url);
+                let hostname = urlObj.hostname.replace('www.', '');
+                // Extract company name from domain
+                const parts = hostname.split('.');
+                return parts[0].charAt(0).toUpperCase() + parts[0].slice(1);
+            } catch {
+                return 'Unknown';
+            }
+        }
+        
+        async function pollReportStatus(reportId) {
+            const maxAttempts = 60; // 60 attempts * 2 seconds = 2 minutes max
+            let attempts = 0;
+            
+            const poll = async () => {
+                attempts++;
+                
+                try {
+                    const response = await fetch(`${API_URL}/api/reports/${reportId}`);
+                    const data = await response.json();
+                    
+                    if (data.status === 'completed') {
+                        // Get the share token from content endpoint
+                        const contentResponse = await fetch(`${API_URL}/api/reports/${reportId}/content`);
+                        const contentData = await contentResponse.json();
+                        
+                        // Redirect to report viewer
+                        if (contentData.share_token) {
+                            window.location.href = `report.html?token=${contentData.share_token}`;
+                        } else {
+                            window.location.href = `report.html?id=${reportId}`;
+                        }
+                        return;
+                    }
+                    
+                    if (data.status === 'failed') {
+                        throw new Error(data.error || 'Report generation failed');
+                    }
+                    
+                    // Still processing, poll again
+                    if (attempts < maxAttempts) {
+                        setTimeout(poll, 2000);
+                    } else {
+                        throw new Error('Report generation timed out. Please try again.');
+                    }
+                    
+                } catch (error) {
+                    const errorMessage = document.getElementById('generator-error');
+                    const submitBtn = document.getElementById('generate-btn');
+                    const progressIndicator = document.getElementById('generator-progress');
+                    
+                    errorMessage.textContent = error.message;
+                    errorMessage.classList.add('show');
+                    progressIndicator.style.display = 'none';
+                    submitBtn.querySelector('.button-text').textContent = 'Generate Report';
+                    submitBtn.querySelector('.loading').classList.remove('active');
+                    submitBtn.disabled = false;
+                }
+            };
+            
+            await poll();
+        }
+
+        // Waitlist Form Submission
         document.getElementById('competitor-form').addEventListener('submit', async function(e) {
             e.preventDefault();
             

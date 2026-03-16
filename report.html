@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="Competitor Analysis Report" id="og-title">
+    <meta property="og:description" content="See the competitive intelligence report for this company" id="og-description">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="" id="og-url">
+    <meta property="og:image" content="https://competitor-monitor.example.com/og-image.png">
+    <meta property="twitter:card" content="summary_large_image">
+    
+    <title>Competitor Report | Competitor Monitor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #3b82f6;
+            --text-dark: #1f2937;
+            --text-gray: #6b7280;
+            --bg-light: #f9fafb;
+            --white: #ffffff;
+            --accent: #10b981;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            color: var(--text-dark);
+            line-height: 1.6;
+            background: var(--bg-light);
+        }
+
+        /* Header */
+        .header {
+            background: var(--white);
+            padding: 1rem 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Loading State */
+        .loading-container {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e5e7eb;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1.5rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: var(--text-gray);
+            font-size: 1.1rem;
+        }
+
+        /* Error State */
+        .error-container {
+            background: white;
+            padding: 3rem;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .error-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .error-title {
+            font-size: 1.5rem;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .error-message {
+            color: var(--text-gray);
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Report Content */
+        .report-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem 2rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+        }
+
+        .report-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .report-meta {
+            opacity: 0.9;
+            font-size: 0.95rem;
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .report-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Action Buttons */
+        .action-bar {
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .share-buttons {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .share-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+            background: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .share-btn:hover {
+            border-color: var(--primary);
+            background: var(--bg-light);
+        }
+
+        .share-btn.twitter:hover {
+            border-color: #1da1f2;
+            background: #e8f5fe;
+        }
+
+        .share-btn.linkedin:hover {
+            border-color: #0077b5;
+            background: #e8f3f8;
+        }
+
+        .share-btn.copied {
+            border-color: var(--accent);
+            background: #d1fae5;
+            color: var(--accent);
+        }
+
+        .download-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .download-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        /* Report Body */
+        .report-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            line-height: 1.8;
+        }
+
+        .report-content h2 {
+            color: var(--text-dark);
+            font-size: 1.5rem;
+            margin: 2rem 0 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--bg-light);
+        }
+
+        .report-content h2:first-child {
+            margin-top: 0;
+        }
+
+        .report-content h3 {
+            color: var(--text-dark);
+            font-size: 1.25rem;
+            margin: 1.5rem 0 0.75rem;
+        }
+
+        .report-content p {
+            margin-bottom: 1rem;
+            color: var(--text-dark);
+        }
+
+        .report-content ul {
+            margin: 1rem 0 1rem 1.5rem;
+        }
+
+        .report-content li {
+            margin-bottom: 0.5rem;
+        }
+
+        .report-content strong {
+            color: var(--text-dark);
+        }
+
+        /* Processing State */
+        .processing-container {
+            background: white;
+            padding: 4rem 2rem;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .processing-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #e5e7eb;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1.5rem;
+        }
+
+        .processing-title {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .processing-message {
+            color: var(--text-gray);
+            margin-bottom: 2rem;
+        }
+
+        .progress-steps {
+            text-align: left;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .progress-step {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 0;
+            color: var(--text-gray);
+        }
+
+        .progress-step.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .progress-step.completed {
+            color: var(--accent);
+        }
+
+        .step-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid currentColor;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+        }
+
+        .progress-step.completed .step-icon {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .progress-step.active .step-icon {
+            border-color: var(--primary);
+            background: white;
+        }
+
+        .progress-step.active .step-icon::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .report-header {
+                padding: 2rem 1.5rem;
+            }
+
+            .report-header h1 {
+                font-size: 1.75rem;
+            }
+
+            .report-meta {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .action-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .share-buttons {
+                justify-content: center;
+            }
+
+            .download-btn {
+                justify-content: center;
+            }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--text-dark);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">📊</div>
+                Competitor Monitor
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Loading State (initial) -->
+        <div id="loading-state" class="loading-container">
+            <div class="loading-spinner"></div>
+            <p class="loading-text">Loading report...</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="error-state" class="error-container" style="display: none;">
+            <div class="error-icon">❌</div>
+            <h2 class="error-title">Report Not Found</h2>
+            <p class="error-message" id="error-message">This report doesn't exist or has expired.</p>
+            <a href="index.html" class="btn btn-primary">Generate New Report</a>
+        </div>
+
+        <!-- Processing State -->
+        <div id="processing-state" class="processing-container" style="display: none;">
+            <div class="processing-spinner"></div>
+            <h2 class="processing-title">Generating Your Report</h2>
+            <p class="processing-message">This usually takes 10-30 seconds</p>
+            
+            <div class="progress-steps">
+                <div class="progress-step" id="step-1">
+                    <div class="step-icon"></div>
+                    <span>Scanning website</span>
+                </div>
+                <div class="progress-step" id="step-2">
+                    <div class="step-icon"></div>
+                    <span>Extracting pricing data</span>
+                </div>
+                <div class="progress-step" id="step-3">
+                    <div class="step-icon"></div>
+                    <span>Analyzing features</span>
+                </div>
+                <div class="progress-step" id="step-4">
+                    <div class="step-icon"></div>
+                    <span>Generating report</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Report Content -->
+        <div id="report-content" style="display: none;">
+            <!-- Header -->
+            <div class="report-header">
+                <h1 id="company-name">Company Name</h1>
+                <div class="report-meta">
+                    <span id="report-date">📅 Generated: --</span>
+                    <span id="report-url">🔗 <a href="#" style="color: white;" id="company-link">Visit Website</a></span>
+                </div>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="action-bar">
+                <div class="share-buttons">
+                    <button class="share-btn twitter" onclick="shareTwitter()">
+                        🐦 Twitter
+                    </button>
+                    <button class="share-btn linkedin" onclick="shareLinkedIn()">
+                        💼 LinkedIn
+                    </button>
+                    <button class="share-btn" id="copy-btn" onclick="copyLink()">
+                        🔗 Copy Link
+                    </button>
+                </div>
+                <button class="download-btn" onclick="downloadPDF()">
+                    📄 Download PDF
+                </button>
+            </div>
+
+            <!-- Report Body -->
+            <div class="report-content" id="report-body">
+                <!-- Markdown content will be rendered here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">Link copied to clipboard!</div>
+
+    <!-- html2pdf.js for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <!-- Marked.js for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <script>
+        // Get share_token from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const shareToken = urlParams.get('token') || urlParams.get('share_token');
+        
+        // API base URL
+        const API_BASE = window.location.hostname === 'localhost' && !window.location.port
+            ? 'http://localhost:8000'
+            : '';
+        
+        // Current report data
+        let reportData = null;
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!shareToken) {
+                showError('No report token provided. Please use a valid report link.');
+                return;
+            }
+            
+            await loadReport();
+        });
+        
+        async function loadReport() {
+            try {
+                const response = await fetch(`${API_BASE}/public/reports/${shareToken}`);
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    if (response.status === 404) {
+                        showError('This report doesn\'t exist or has expired.');
+                    } else if (data.detail && data.detail.includes('not ready')) {
+                        // Report is still processing
+                        showProcessing();
+                        pollForCompletion();
+                    } else {
+                        showError(data.detail || 'Failed to load report');
+                    }
+                    return;
+                }
+                
+                reportData = data;
+                displayReport(data);
+                
+            } catch (error) {
+                console.error('Error loading report:', error);
+                showError('Failed to connect to the server. Please try again.');
+            }
+        }
+        
+        function showError(message) {
+            document.getElementById('loading-state').style.display = 'none';
+            document.getElementById('processing-state').style.display = 'none';
+            document.getElementById('report-content').style.display = 'none';
+            document.getElementById('error-state').style.display = 'block';
+            document.getElementById('error-message').textContent = message;
+        }
+        
+        function showProcessing() {
+            document.getElementById('loading-state').style.display = 'none';
+            document.getElementById('processing-state').style.display = 'block';
+            
+            // Animate progress steps
+            let step = 1;
+            const interval = setInterval(() => {
+                const currentStep = document.getElementById(`step-${step}`);
+                if (currentStep) {
+                    currentStep.classList.remove('active');
+                    currentStep.classList.add('completed');
+                }
+                
+                step++;
+                const nextStep = document.getElementById(`step-${step}`);
+                if (nextStep) {
+                    nextStep.classList.add('active');
+                }
+                
+                if (step > 4) {
+                    clearInterval(interval);
+                    // Reset and loop
+                    setTimeout(() => {
+                        document.querySelectorAll('.progress-step').forEach(s => {
+                            s.classList.remove('completed', 'active');
+                        });
+                        document.getElementById('step-1').classList.add('active');
+                    }, 2000);
+                }
+            }, 3000);
+        }
+        
+        async function pollForCompletion() {
+            // Poll every 3 seconds
+            const pollInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(`${API_BASE}/public/reports/${shareToken}`);
+                    
+                    if (response.ok) {
+                        clearInterval(pollInterval);
+                        const data = await response.json();
+                        reportData = data;
+                        displayReport(data);
+                    }
+                } catch (error) {
+                    console.error('Polling error:', error);
+                }
+            }, 3000);
+        }
+        
+        function displayReport(data) {
+            document.getElementById('loading-state').style.display = 'none';
+            document.getElementById('processing-state').style.display = 'none';
+            document.getElementById('report-content').style.display = 'block';
+            
+            // Update header
+            document.getElementById('company-name').textContent = data.company_name || 'Unknown Company';
+            
+            // Format date
+            if (data.generated_at) {
+                const date = new Date(data.generated_at);
+                document.getElementById('report-date').textContent = `📅 Generated: ${date.toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                })}`;
+            }
+            
+            // Render markdown content
+            const reportBody = document.getElementById('report-body');
+            if (data.content) {
+                reportBody.innerHTML = marked.parse(data.content);
+            } else {
+                reportBody.innerHTML = '<p>No report content available.</p>';
+            }
+            
+            // Update Open Graph tags
+            document.getElementById('og-title').setAttribute('content', `Competitor Analysis: ${data.company_name}`);
+            document.getElementById('og-description').setAttribute('content', `See the competitive intelligence report for ${data.company_name}`);
+            document.getElementById('og-url').setAttribute('content', window.location.href);
+            
+            // Update page title
+            document.title = `${data.company_name} - Competitor Report`;
+        }
+        
+        function shareTwitter() {
+            const text = encodeURIComponent(`Just analyzed ${reportData?.company_name || 'a competitor'} with Competitor Monitor. Check out the insights! 📊`);
+            const url = encodeURIComponent(window.location.href);
+            window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank', 'width=550,height=420');
+        }
+        
+        function shareLinkedIn() {
+            const url = encodeURIComponent(window.location.href);
+            window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}`, '_blank', 'width=550,height=420');
+        }
+        
+        function copyLink() {
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                const btn = document.getElementById('copy-btn');
+                btn.classList.add('copied');
+                btn.textContent = '✓ Copied!';
+                
+                showToast('Link copied to clipboard!');
+                
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    btn.textContent = '🔗 Copy Link';
+                }, 2000);
+            });
+        }
+        
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        function downloadPDF() {
+            const element = document.getElementById('report-body');
+            const companyName = reportData?.company_name || 'Company';
+            
+            const opt = {
+                margin: 1,
+                filename: `${companyName.replace(/[^a-z0-9]/gi, '_')}_Competitor_Report.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+            
+            // Show loading state on button
+            const btn = document.querySelector('.download-btn');
+            const originalText = btn.textContent;
+            btn.textContent = '⏳ Generating...';
+            btn.disabled = true;
+            
+            html2pdf().set(opt).from(element).save().then(() => {
+                btn.textContent = originalText;
+                btn.disabled = false;
+            });
+        }
+    </script>
+</body>
+</html>
