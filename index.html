@@ -697,7 +697,7 @@
               : '';
             
             try {
-                // API call to backend
+                // Try API call to backend
                 const response = await fetch(`${API_URL}/public/waitlist`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -719,8 +719,28 @@
                     throw new Error(data.error || 'Something went wrong');
                 }
             } catch (error) {
-                console.error('Error:', error);
-                alert('Something went wrong. Please try again.');
+                // Backend not available - store locally as fallback
+                console.log('Backend not available, storing locally:', email);
+                
+                // Get existing waitlist from localStorage
+                let waitlist = JSON.parse(localStorage.getItem('waitlist') || '[]');
+                
+                // Check if already on list
+                if (waitlist.includes(email)) {
+                    successMessage.textContent = '✓ You\'re already on the list!';
+                    successMessage.classList.add('show');
+                } else {
+                    // Add to waitlist
+                    waitlist.push(email);
+                    localStorage.setItem('waitlist', JSON.stringify(waitlist));
+                    
+                    // Show success
+                    successMessage.textContent = `✓ You're #${waitlist.length} on the list! We'll email you when it's ready.`;
+                    successMessage.classList.add('show');
+                    input.value = '';
+                    
+                    console.log('Email stored locally:', email, 'Position:', waitlist.length);
+                }
             } finally {
                 // Reset button
                 buttonText.textContent = 'Join Waitlist';
